@@ -1,0 +1,73 @@
+run:
+  # concurrency: 4
+  # timeout: 5m
+  issues-exit-code: 1
+  tests: true
+  # go: '1.21'
+
+linters:
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - unused
+    - gosimple
+    - ineffassign
+    - typecheck
+    - unconvert
+    - goconst
+    - gocyclo
+    - gofmt
+    - goimports
+    - misspell
+    - nakedret
+    - prealloc
+    - stylecheck
+    - unparam
+    - predeclared
+    - gocritic
+
+linters-settings:
+  govet: {}
+  gocyclo:
+    min-complexity: 15
+  goconst:
+    min-len: 2
+    min-occurrences: 3
+  goimports:
+    local-prefixes: github.com/sve/hiload_dz2
+  misspell:
+    locale: US
+  nakedret:
+    max-func-lines: 30
+  depguard:
+    rules:
+      Main:
+        allow:
+          - $gostd
+          - github.com/gorilla/mux
+          - github.com/minio/minio-go/v7
+          - github.com/minio/minio-go/v7/pkg/credentials
+          - github.com/rs/xid
+          - github.com/joho/godotenv
+          - github.com/prometheus/client_golang/prometheus
+          - github.com/prometheus/client_golang/prometheus/promhttp
+          - github.com/stretchr/testify/assert
+          - github.com/stretchr/testify/mock
+          - golang.org/x/time/rate
+          - go-microservice/models
+          - go-microservice/handlers
+          - go-microservice/services
+          - go-microservice/utils
+          - go-microservice/metrics
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+output:
+  formats:
+    - format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true

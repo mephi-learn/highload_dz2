@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Microservice UI</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 40px; background-color: #f8f9fa; color: #212529; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { color: #007bff; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; }
+        .endpoint { border: 1px solid #dee2e6; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        input[type="text"], input[type="email"] { width: calc(100% - 22px); padding: 10px; margin-bottom: 10px; border: 1px solid #ced4da; border-radius: 4px; }
+        button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        pre { background-color: #e9ecef; padding: 15px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; }
+        .method { font-weight: bold; padding: 3px 8px; border-radius: 3px; color: white; display: inline-block; margin-right: 10px; }
+        .get { background-color: #28a745; }
+        .post { background-color: #17a2b8; }
+        .put { background-color: #ffc107; color: #212529; }
+        .delete { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Интерактивная инструкция для API</h1>
+    <p>Эта страница позволяет отправлять запросы к API микросервиса прямо из браузера.</p>
+    <pre id="response-area" style="display:none;"></pre>
+
+    <!-- Get All Users -->
+    <div class="endpoint">
+        <h2><span class="method get">GET</span> /api/users</h2>
+        <p>Нажмите кнопку, чтобы получить список всех пользователей. Ответ будет показан сверху.</p>
+        <button id="btn-get-all">Выполнить</button>
+    </div>
+
+    <!-- Get User by ID -->
+    <div class="endpoint">
+        <h2><span class="method get">GET</span> /api/users/{id}</h2>
+        <p>Введите ID пользователя и нажмите кнопку, чтобы получить данные конкретного пользователя.</p>
+        <form id="form-get-one">
+            <input type="text" name="id" placeholder="ID пользователя" required>
+            <button type="submit">Выполнить</button>
+        </form>
+    </div>
+
+    <!-- Create User -->
+    <div class="endpoint">
+        <h2><span class="method post">POST</span> /api/users</h2>
+        <p>Заполните поля имени и email и нажмите кнопку, чтобы создать нового пользователя.</p>
+        <form id="form-create">
+            <input type="text" name="name" placeholder="Имя пользователя" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <button type="submit">Создать</button>
+        </form>
+    </div>
+
+    <!-- Update User -->
+    <div class="endpoint">
+        <h2><span class="method put">PUT</span> /api/users/{id}</h2>
+        <p>Введите ID существующего пользователя и новые данные для обновления.</p>
+        <form id="form-update">
+            <input type="text" name="id" placeholder="ID пользователя для обновления" required>
+            <input type="text" name="name" placeholder="Новое имя">
+            <input type="email" name="email" placeholder="Новый email">
+            <button type="submit">Обновить</button>
+        </form>
+    </div>
+
+    <!-- Delete User -->
+    <div class="endpoint">
+        <h2><span class="method delete">DELETE</span> /api/users/{id}</h2>
+        <p>Введите ID пользователя, которого хотите удалить, и нажмите кнопку. Сервер вернет статус 204 No Content в случае успеха.</p>
+        <form id="form-delete">
+            <input type="text" name="id" placeholder="ID пользователя для удаления" required>
+            <button type="submit">Удалить</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const responseArea = document.getElementById('response-area');
+
+    function showResponse(status, data) {
+        responseArea.style.display = 'block';
+        let content = `Статус: ${status}\n\n`;
+        if (data) {
+            content += JSON.stringify(data, null, 2);
+        }
+        responseArea.textContent = content;
+    }
+
+    // Get All
+    document.getElementById('btn-get-all').addEventListener('click', async () => {
+        const response = await fetch('/api/users');
+        const data = await response.json().catch(() => null);
+        showResponse(response.status, data);
+    });
+
+    // Get One
+    document.getElementById('form-get-one').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = e.target.elements.id.value;
+        const response = await fetch(`/api/users/${id}`);
+        const data = await response.json().catch(() => null);
+        showResponse(response.status, data);
+    });
+
+    // Create
+    document.getElementById('form-create').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = e.target.elements.name.value;
+        const email = e.target.elements.email.value;
+        const response = await fetch('/api/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email })
+        });
+        const data = await response.json().catch(() => null);
+        showResponse(response.status, data);
+        e.target.reset();
+    });
+
+    // Update
+    document.getElementById('form-update').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = e.target.elements.id.value;
+        const name = e.target.elements.name.value;
+        const email = e.target.elements.email.value;
+        const response = await fetch(`/api/users/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email })
+        });
+        const data = await response.json().catch(() => null);
+        showResponse(response.status, data);
+    });
+
+    // Delete
+    document.getElementById('form-delete').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = e.target.elements.id.value;
+        const response = await fetch(`/api/users/${id}`, {
+            method: 'DELETE'
+        });
+        const data = await response.text().catch(() => null);
+        showResponse(response.status, data || 'No Content');
+    });
+</script>
+
+</body>
+</html>
